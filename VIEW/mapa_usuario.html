@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Mapa - Localização do usuário</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; }
+    #map { width:100%; height:80vh; }
+    .you-marker { background:#2b9cff; border-radius:50%; width:14px; height:14px; display:block; border: 3px solid white; box-shadow: 0 0 6px rgba(0,0,0,0.4); }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+    // Lista de pontos (como no seu exemplo). Note: valores numéricos (sem string).
+    const pontos = [
+      {"local": "Zona Segura Acre: Jordão", "lati": -9.190885289471673, "long": -71.95037545063767},
+      {"local": "Zona Segura Alagoas: Flexeiras", "lati": -9.277225651526502, "long": -35.723561935035804},
+      {"local": "Zona Segura Bahia: Piatã", "lati": -13.151124835434377, "long": -41.77586185798134},
+      {"local": "Zona Segura Amapá: Serra do Navio", "lati": 0.9018802442680867, "long": -52.00287972395402},
+      {"local": "Zona Segura Amazonas: Santa Isabel do Rio Negro", "lati": -0.4148546771374403, "long": -65.01591178601711},
+      {"local": "Zona Segura Ceará: Quixadá", "lati": -4.968379861365324, "long": -39.01700414680048},
+      {"local": "Zona Segura Espírito Santo: Ponto Belo", "lati": -18.12250578841321, "long": -40.538457086148846},
+      {"local": "Zona Segura Goiás: Santo Antônio do Descoberto", "lati": -15.951383747314996, "long": -48.28055893578819},
+      {"local": "Zona Segura Maranhão: Alcântara", "lati": -2.403951418303883, "long": -44.41565062016952},
+      {"local": "Zona Segura Mato Grosso: Tangará da Serra", "lati": -14.620507094091675, "long": -57.48837121979413},
+      {"local": "Zona Segura Mato Grosso do Sul: Maracaju", "lati": -21.630563111000367, "long": -55.15983364581099},
+      {"local": "Zona Segura Minas Gerais: Uberlândia", "lati": -18.914583700976312, "long": -48.28051746285704},
+      {"local": "Zona Segura Pará: Santa Izabel do Pará", "lati": -1.2975324518270486, "long": -48.163018194661326},
+      {"local": "Zona Segura Paraíba: Monteiro", "lati": -7.891702929352078, "long": -37.12456284353066},
+      {"local": "Zona Segura Paraná: Maringá", "lati": -23.425949323032953, "long": -51.927373568411944},
+      {"local": "Zona Segura Pernambuco: Toritama", "lati": -8.007526529256486, "long": -36.060382739774376},
+      {"local": "Zona Segura Piauí: Altos", "lati": -5.040069381145025, "long": -42.4598231813796},
+      {"local": "Zona Segura Rio de Janeiro: Belford Roxo", "lati": -22.759841970548262, "long": -43.40234137732956},
+      {"local": "Zona Segura Rio Grande do Norte: Natal", "lati": -5.783820172078949, "long": -35.200239032073746},
+      {"local": "Zona Segura Rio Grande do Sul: Caxias do Sul", "lati": -29.1738775972273, "long": -51.19308223922427},
+      {"local": "Zona Segura Rondônia: Porto Velho", "lati": -8.761287198449097, "long": -63.90023015847645},
+      {"local": "Zona Segura Roraima: Boa Vista", "lati": 2.8222840772152176, "long": -60.68043008800633},
+      {"local": "Zona Segura Santa Catarina: Florianópolis", "lati": -27.589464850381376, "long": -48.54862454013866},
+      {"local": "Zona Segura São Paulo: São Paulo", "lati": -23.553720971375103, "long": -46.61596888173541},
+      {"local": "Zona Segura Sergipe: Aracaju", "lati": -10.924396199577323, "long": -37.071199789702234},
+      {"local": "Zona Segura Tocantins: Palmas", "lati": -10.24856278976787, "long": -48.32183315132372},
+      {"local": "Zona Segura Distrito Federal: Brasília", "lati": -15.798804422472202, "long": -47.8989241084052}
+    ];
+
+    // Inicializa o mapa com um centro temporário (será reposicionado)
+    const map = L.map('map').setView([-14.2350, -51.9253], 4); // centro do Brasil como fallback
+
+    // Tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Adiciona marcadores dos pontos fixos
+    const markers = []; // para fitBounds se necessário
+    pontos.forEach(p => {
+      const m = L.marker([p.lati, p.long]).addTo(map).bindPopup(p.local);
+      markers.push(m);
+    });
+
+    // Icone simples para "Você está aqui"
+    const youIcon = L.divIcon({
+      className: 'you-marker',
+      iconSize: [20, 20],
+      iconAnchor: [10, 10]
+    });
+
+    // Tenta obter geolocalização do navegador
+    function centerOnUser() {
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+
+          // centraliza no usuário com zoom apropriado
+          map.setView([lat, lon], 13);
+
+          // adiciona marcador do usuário
+          L.marker([lat, lon], { icon: youIcon })
+            .addTo(map)
+            .bindPopup('<b>Você está aqui</b>')
+            .openPopup();
+
+          // opcional: se quiser ajustar o mapa para exibir também pontos próximos:
+          // const allLatLngs = markers.map(m => m.getLatLng());
+          // allLatLngs.push(L.latLng(lat, lon));
+          // const bounds = L.latLngBounds(allLatLngs);
+          // map.fitBounds(bounds.pad(0.2)); // se preferir fitBounds em vez de setView
+        },
+        (err) => {
+          // Erros comuns: usuário negou, timeout, posição indisponível
+          console.warn('Erro geolocalização:', err);
+          alert('Não foi possível obter sua localização. Mostrando mapa padrão.');
+          // já iniciamos com centro no Brasil (fallback)
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    }
+
+    // chama na carga
+    document.addEventListener('DOMContentLoaded', centerOnUser);
+  </script>
+</body>
+</html>
